@@ -1,0 +1,29 @@
+services:
+  postgres-orders:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: orders_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres-orders-data:/var/lib/postgresql/data
+      - ./src/main/resources/db:/docker-entrypoint-initdb.d
+
+  order-service:
+    build: .
+    depends_on:
+      - postgres-orders
+    environment:
+      DB_HOST: postgres-orders
+      DB_PORT: 5432
+      DB_NAME: orders_db
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      USER_SERVICE_URL: http://user-service:8080/api/users
+    ports:
+      - "8081:8080"
+
+volumes:
+  postgres-orders-data:
